@@ -21,6 +21,13 @@ jobs:
         run: |
           WRAPPER=$(find . -name gradlew -type f -not -path "./.git/*" | head -n 1)
           if [ -z "$WRAPPER" ]; then
+            for z in $(find . -maxdepth 2 -name "*.zip" -not -path "./.git/*"); do
+              echo "No gradlew found, extracting $z"
+              unzip -q -o "$z" -d extracted
+            done
+            WRAPPER=$(find . -name gradlew -type f -not -path "./.git/*" | head -n 1)
+          fi
+          if [ -z "$WRAPPER" ]; then
             echo "::error::gradlew not found. Upload the whole project (gradlew, gradle/, build.gradle, src/...) to the repo."
             ls -R | head -50
             exit 1
